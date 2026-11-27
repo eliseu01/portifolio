@@ -1,4 +1,9 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "installCommand": "npm ci",
+  "buildCommand": "npx astro build",
+  "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false
 }
