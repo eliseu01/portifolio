@@ -1,0 +1,33 @@
+---
+import { site, ui, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+{
+  site.email && (
+    <button class="btn" type="button" data-copy-email={site.email} data-copied={ui.copied[lang]}>
+      <span>{ui.copyEmail[lang]}</span>
+    </button>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-email]").forEach((btn) => {
+    const label = btn.querySelector("span");
+    const original = label?.textContent ?? "";
+    btn.addEventListener("click", async () => {
+      const email = btn.dataset.copyEmail ?? "";
+      try {
+        await navigator.clipboard.writeText(email);
+        if (label) label.textContent = btn.dataset.copied ?? "";
+        setTimeout(() => label && (label.textContent = original), 1800);
+      } catch {
+        location.href = `mailto:${email}`;
+      }
+    });
+  });
+</script>

@@ -1,0 +1,252 @@
+---
+import { ui, badges, paths, projects, type Lang, type Project } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+const { lang, project: p } = Astro.props;
+const idx = projects.findIndex((x) => x.slug === p.slug);
+const next = projects[(idx + 1) % projects.length];
+---
+
+<article class="wrap case">
+  <p class="mono crumb"><a href={paths.home[lang]}>← {ui.back[lang]}</a></p>
+  <span class="badge">{badges[p.badge][lang]}</span>
+  <h1>{p.name[lang]}</h1>
+  <p class="lead">{p.oneLiner[lang]}</p>
+
+  {p.confidential && <p class="note">{ui.confidential[lang]}</p>}
+
+  <dl class="meta">
+    <div><dt class="mono">{ui.role[lang]}</dt><dd>{p.role[lang]}</dd></div>
+    <div><dt class="mono">{ui.period[lang]}</dt><dd>{p.period[lang]}</dd></div>
+    <div><dt class="mono">{ui.status[lang]}</dt><dd>{p.status[lang]}</dd></div>
+    <div>
+      <dt class="mono">{ui.links[lang]}</dt>
+      <dd>{p.links.map((l, i) => <>{i > 0 && " · "}<a href={l.href}>{l.label}</a></>)}</dd>
+    </div>
+    <div class="full"><dt class="mono">{ui.stack[lang]}</dt><dd><ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul></dd></div>
+  </dl>
+
+  <section>
+    <h2>{ui.problem[lang]}</h2>
+    <p>{p.problem[lang]}</p>
+  </section>
+
+  <section>
+    <h2>{ui.constraints[lang]}</h2>
+    <ul class="bullets">{p.constraints.map((c) => <li>{c[lang]}</li>)}</ul>
+  </section>
+
+  <section>
+    <h2>{ui.architecture[lang]}</h2>
+    <figure>
+      <ol class="flow" aria-label={ui.architecture[lang]}>
+        {p.flow.map((f) => <li>{f[lang]}</li>)}
+      </ol>
+      <figcaption class="muted">{p.flowNote[lang]}</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>{ui.decisions[lang]}</h2>
+    <div class="decisions">
+      {p.decisions.map((d) => (
+        <div class="decision">
+          <p><span class="mono k">{ui.decision[lang]}</span>{d.decision[lang]}</p>
+          <p class="muted"><span class="mono k">{ui.rejected[lang]}</span>{d.rejected[lang]}</p>
+          <p><span class="mono k">{ui.why[lang]}</span>{d.why[lang]}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2>{ui.aiRole[lang]}</h2>
+    <p class="ai">{p.ai[lang]}</p>
+  </section>
+
+  <section>
+    <h2>{ui.results[lang]}</h2>
+    <ul class="bullets">{p.results.map((r) => <li>{r[lang]}</li>)}</ul>
+  </section>
+
+  <section>
+    <h2>{ui.differently[lang]}</h2>
+    <ul class="bullets">{p.differently.map((r) => <li>{r[lang]}</li>)}</ul>
+  </section>
+
+  <a class="next" href={paths.project(lang, next.slug)}>
+    <span class="mono muted">{ui.next[lang]}</span>
+    <span class="next-name">{next.name[lang]} →</span>
+  </a>
+</article>
+
+<style>
+  .case {
+    max-width: 720px;
+    padding-top: 48px;
+    padding-bottom: 64px;
+  }
+  .crumb {
+    margin-bottom: 32px;
+  }
+  .crumb a {
+    text-decoration: none;
+    color: var(--muted);
+  }
+  h1 {
+    font-size: 34px;
+    margin: 16px 0 12px;
+  }
+  .lead {
+    font-size: 20px;
+    line-height: 1.45;
+  }
+  .note {
+    margin-top: 24px;
+    padding: 12px 16px;
+    border-left: 2px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 8px 8px 0;
+    font-size: 15px;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+    margin: 32px 0 0;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .meta .full {
+    grid-column: 1 / -1;
+  }
+  dt {
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  dd {
+    margin: 0;
+    font-size: 15px;
+  }
+  section {
+    padding: 40px 0 0;
+    border: 0;
+  }
+  section + section {
+    border: 0;
+  }
+  h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+  .bullets {
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+  }
+  .flow {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .flow li {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 14px;
+    text-align: center;
+  }
+  .flow li + li {
+    margin-top: 28px;
+    position: relative;
+  }
+  .flow li + li::before {
+    content: "↓";
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--accent);
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+  .decisions {
+    display: grid;
+    gap: 16px;
+  }
+  .decision {
+    display: grid;
+    gap: 8px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .k {
+    display: inline-block;
+    min-width: 96px;
+    color: var(--accent);
+  }
+  .ai {
+    padding: 16px 20px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .next {
+    display: grid;
+    gap: 4px;
+    margin-top: 56px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-decoration: none;
+  }
+  .next:hover {
+    border-color: var(--accent);
+  }
+  .next-name {
+    font-weight: 600;
+    font-size: 18px;
+  }
+  @media (min-width: 768px) {
+    h1 {
+      font-size: 40px;
+    }
+    .meta {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .flow {
+      flex-direction: row;
+      align-items: stretch;
+    }
+    .flow li {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .flow li + li {
+      margin: 0 0 0 28px;
+    }
+    .flow li + li::before {
+      content: "→";
+      top: 50%;
+      left: -20px;
+      transform: translateY(-50%);
+    }
+  }
+</style>

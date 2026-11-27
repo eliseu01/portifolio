@@ -1,0 +1,186 @@
+---
+import "../styles/global.css";
+import { site, ui, paths, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  alternate: string; // caminho da mesma página no outro idioma
+}
+
+const { lang, title, description, alternate } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", site.url).href;
+const altLang: Lang = lang === "pt" ? "en" : "pt";
+const ptPath = lang === "pt" ? Astro.url.pathname : alternate;
+const enPath = lang === "en" ? Astro.url.pathname : alternate;
+const home = paths.home[lang];
+const og = new URL("/og.png", site.url).href;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: site.url,
+  jobTitle: lang === "pt" ? "Desenvolvedor de software" : "Software developer",
+  worksFor: { "@type": "Organization", name: "Mercado Eletrônico", url: "https://www.me.com.br" },
+  address: { "@type": "PostalAddress", addressLocality: "São Luís", addressRegion: "MA", addressCountry: "BR" },
+  sameAs: [site.github, site.linkedin],
+};
+---
+
+<!doctype html>
+<html lang={lang === "pt" ? "pt-BR" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="pt-BR" href={new URL(ptPath, site.url).href} />
+    <link rel="alternate" hreflang="en" href={new URL(enPath, site.url).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL(ptPath, site.url).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === "pt" ? "pt_BR" : "en_US"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem("theme"); } catch {}
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{ui.skip[lang]}</a>
+    <header class="top">
+      <div class="wrap bar">
+        <a class="brand" href={home}>{site.name}</a>
+        <nav aria-label={lang === "pt" ? "Seções" : "Sections"}>
+          <a href={`${home}#projetos`}>{ui.nav.projects[lang]}</a>
+          <a href={`${home}#experiencia`}>{ui.nav.experience[lang]}</a>
+          <a href={`${home}#ia`}>{ui.nav.ai[lang]}</a>
+          <a href={`${home}#contato`}>{ui.nav.contact[lang]}</a>
+        </nav>
+        <div class="tools">
+          <a class="icon-btn mono" href={alternate} hreflang={altLang === "pt" ? "pt-BR" : "en"} lang={altLang === "pt" ? "pt-BR" : "en"} aria-label={ui.otherLangLabel[lang]}>{ui.otherLang[lang]}</a>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label={ui.theme[lang]} title={ui.theme[lang]}>
+            <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="foot">
+      <div class="wrap foot-row mono">
+        <span>© {new Date().getFullYear()} {site.name}</span>
+        <span>
+          {ui.footer[lang]} <a href="https://github.com/eliseu01/portifolio">{ui.source[lang]}</a> ·
+          <a href="/llms.txt">llms.txt</a>
+        </span>
+      </div>
+    </footer>
+    <script>
+      document.querySelector("[data-theme-toggle]")?.addEventListener("click", () => {
+        const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch {}
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+  }
+  .brand {
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav {
+    display: none;
+    gap: 20px;
+    margin-left: auto;
+    font-size: 15px;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--text);
+  }
+  .tools {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  :global([data-theme="dark"]) .sun,
+  :global([data-theme="light"]) .moon {
+    display: none;
+  }
+  .foot {
+    border-top: 1px solid var(--border);
+    padding: 32px 0 48px;
+    color: var(--muted);
+  }
+  .foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    justify-content: space-between;
+  }
+  @media (min-width: 768px) {
+    nav {
+      display: flex;
+    }
+    .tools {
+      margin-left: 8px;
+    }
+  }
+</style>

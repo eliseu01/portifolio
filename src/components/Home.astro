@@ -1,0 +1,264 @@
+---
+import {
+  site, ui, hero, projects, moreProjects, experience, aiSection, now, stack, contact, badges, paths,
+  type Lang,
+} from "../data/site";
+import CopyEmail from "./CopyEmail.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<section class="hero">
+  <div class="wrap">
+    <p class="status mono reveal"><span class="dot" aria-hidden="true"></span>{hero.status[lang]}</p>
+    <h1 class="reveal">{site.name}</h1>
+    <p class="lead reveal">{hero.title[lang]}</p>
+    <p class="body muted prose reveal">{hero.body[lang]}</p>
+    <div class="actions reveal">
+      <a class="btn primary" href="#projetos">{ui.seeProjects[lang]}</a>
+      <CopyEmail lang={lang} />
+      <a class="btn" href={site.linkedin} rel="me">LinkedIn</a>
+      <a class="btn" href={site.github} rel="me">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<section id="projetos" aria-labelledby="projetos-t">
+  <div class="wrap">
+    <p class="eyebrow">01</p>
+    <h2 class="section-title" id="projetos-t">{ui.nav.projects[lang]}</h2>
+    <ul class="cards">
+      {projects.map((p) => (
+        <li class="card">
+          <a class="card-link" href={paths.project(lang, p.slug)}>
+            <span class="badge">{badges[p.badge][lang]}</span>
+            <h3>{p.name[lang]}</h3>
+            <p class="muted">{p.oneLiner[lang]}</p>
+            <p class="metric mono">{p.metric[lang]}</p>
+            <ul class="tags">{p.tags.slice(0, 5).map((t) => <li>{t}</li>)}</ul>
+            <span class="more mono">{ui.readCase[lang]} →</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="sub">{ui.more[lang]}</h3>
+    <ul class="list">
+      {moreProjects.map((m) => (
+        <li>
+          <a href={m.href}>{m.name}</a>
+          <span class="muted"> · {m.desc[lang]}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section id="experiencia" aria-labelledby="exp-t">
+  <div class="wrap">
+    <p class="eyebrow">02</p>
+    <h2 class="section-title" id="exp-t">{ui.nav.experience[lang]}</h2>
+    <ol class="timeline">
+      {experience.map((j) => (
+        <li>
+          <p class="mono muted when">{j.period[lang]}</p>
+          <div>
+            <h3>
+              {j.role[lang]} · {j.href ? <a href={j.href}>{j.org}</a> : j.org}
+            </h3>
+            <p class="muted">{j.body[lang]}</p>
+            {j.tags.length > 0 && <ul class="tags">{j.tags.map((t) => <li>{t}</li>)}</ul>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <h3 class="sub">{lang === "pt" ? "Com o que trabalho" : "What I work with"}</h3>
+    <ul class="tags stack">{stack.map((s) => <li>{s}</li>)}</ul>
+  </div>
+</section>
+
+<section id="ia" aria-labelledby="ia-t">
+  <div class="wrap">
+    <p class="eyebrow">03</p>
+    <h2 class="section-title" id="ia-t">{aiSection.title[lang]}</h2>
+    <p class="prose">{aiSection.body[lang]}</p>
+    <ul class="points">
+      {aiSection.points.map((p, i) => (
+        <li><span class="mono muted">{String(i + 1).padStart(2, "0")}</span> {p[lang]}</li>
+      ))}
+    </ul>
+    <p class="mono"><a href={paths.project(lang, "manager")}>{lang === "pt" ? "Veja como funciona no Manager →" : "See how it works in Manager →"}</a></p>
+  </div>
+</section>
+
+<section id="agora" aria-labelledby="agora-t">
+  <div class="wrap">
+    <p class="eyebrow">04</p>
+    <h2 class="section-title" id="agora-t">{ui.nav.now[lang]}</h2>
+    <ul class="list prose">{now.items.map((n) => <li>{n[lang]}</li>)}</ul>
+    <p class="mono muted updated">{lang === "pt" ? "Atualizado em" : "Updated"} {site.updated[lang]}</p>
+  </div>
+</section>
+
+<section id="contato" aria-labelledby="contato-t">
+  <div class="wrap">
+    <p class="eyebrow">05</p>
+    <h2 class="section-title" id="contato-t">{contact.title[lang]}</h2>
+    <p class="prose muted">{contact.body[lang]}</p>
+    <div class="actions">
+      <a class="btn primary" href={site.linkedin} rel="me">LinkedIn</a>
+      <CopyEmail lang={lang} />
+      <a class="btn" href={site.github} rel="me">GitHub</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: 72px;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent);
+  }
+  h1 {
+    font-size: 32px;
+  }
+  .lead {
+    font-size: 22px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    max-width: 760px;
+    margin-top: 12px;
+  }
+  .body {
+    margin-top: 20px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .cards {
+    list-style: none;
+    display: grid;
+    gap: 16px;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    transition: border-color 150ms;
+  }
+  .card:hover {
+    border-color: var(--accent);
+  }
+  .card-link {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    padding: 24px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card-link:hover {
+    color: inherit;
+  }
+  .card h3 {
+    font-size: 20px;
+  }
+  .metric {
+    color: var(--text);
+    border-left: 2px solid var(--accent);
+    padding-left: 10px;
+  }
+  .more {
+    margin-top: auto;
+    color: var(--accent);
+  }
+  .sub {
+    font-size: 16px;
+    margin: 48px 0 16px;
+  }
+  .list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .list li {
+    padding-left: 18px;
+    position: relative;
+  }
+  .list li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+  }
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 32px;
+  }
+  .timeline li {
+    display: grid;
+    gap: 6px;
+  }
+  .timeline h3 {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  .timeline .tags {
+    margin-top: 12px;
+  }
+  .stack li {
+    color: var(--text);
+  }
+  .points {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    margin: 24px 0;
+  }
+  .updated {
+    margin-top: 20px;
+  }
+  @media (min-width: 768px) {
+    .hero {
+      padding-top: 120px;
+    }
+    h1 {
+      font-size: 40px;
+    }
+    .lead {
+      font-size: 26px;
+    }
+    .cards {
+      grid-template-columns: 1fr 1fr;
+    }
+    .timeline li {
+      grid-template-columns: 140px 1fr;
+      gap: 24px;
+    }
+    .points {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
