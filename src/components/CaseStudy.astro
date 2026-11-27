@@ -24,7 +24,11 @@ const next = projects[(idx + 1) % projects.length];
     <div><dt class="mono">{ui.status[lang]}</dt><dd>{p.status[lang]}</dd></div>
     <div>
       <dt class="mono">{ui.links[lang]}</dt>
-      <dd>{p.links.map((l, i) => <>{i > 0 && " · "}<a href={l.href}>{l.label}</a></>)}</dd>
+      <dd>
+        {p.links.length > 0
+          ? p.links.map((l, i) => <>{i > 0 && " · "}<a href={l.href}>{l.label}</a></>)
+          : ui.privateRepo[lang]}
+      </dd>
     </div>
     <div class="full"><dt class="mono">{ui.stack[lang]}</dt><dd><ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul></dd></div>
   </dl>

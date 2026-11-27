@@ -39,6 +39,7 @@ export const ui = {
   stack: { pt: "Stack", en: "Stack" },
   status: { pt: "Status", en: "Status" },
   links: { pt: "Links", en: "Links" },
+  privateRepo: { pt: "Código privado (dados pessoais)", en: "Private code (personal data)" },
   problem: { pt: "Problema", en: "Problem" },
   constraints: { pt: "Restrições", en: "Constraints" },
   architecture: { pt: "Arquitetura", en: "Architecture" },
@@ -206,7 +207,8 @@ export const projects: Project[] = [
     role: { pt: "Produto, design e engenharia (projeto pessoal)", en: "Product, design and engineering (personal project)" },
     period: { pt: "2026 – hoje", en: "2026 – present" },
     status: { pt: "Em uso diário", en: "Used daily" },
-    links: [{ label: "GitHub", href: "https://github.com/eliseu01/manager" }],
+    // Repositório privado: contém dados financeiros reais nos documentos.
+    links: [],
     problem: {
       pt: "Os dados existiam em quatro bancos, cartões, metas e rotinas, mas responder \"quanto posso gastar até o salário?\" exigia abrir vários apps, somar e lembrar de datas. O custo mental fazia as decisões serem adiadas. A promessa do Manager: não precisar pensar para saber como estou e o que fazer agora.",
       en: "The data lived in four banks, cards, goals and routines, but answering \"how much can I spend until payday?\" meant opening several apps, adding things up and remembering dates. The mental cost made decisions slip. Manager's promise: know where you stand and what to do now without thinking about it.",
