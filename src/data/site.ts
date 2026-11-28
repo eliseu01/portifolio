@@ -13,7 +13,7 @@ export const site = {
   github: "https://github.com/eliseu01",
   linkedin: "https://www.linkedin.com/in/eliseucoelhoo",
   // Deixe null para esconder o botão "Copiar e-mail".
-  email: null as string | null,
+  email: "eliseucoelho2006@gmail.com" as string | null,
   updated: { pt: "nov/2026", en: "Nov 2026" } satisfies T,
 };
 
