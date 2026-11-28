@@ -1,0 +1,22 @@
+# Confere tipos (astro check) e build em todo PR e push na main.
+# A Vercel também builda cada PR (preview), mas é este check que bloqueia o merge se algo quebrar.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: astro check + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
