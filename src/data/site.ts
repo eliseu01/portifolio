@@ -3,6 +3,7 @@
 // (nada de nomes internos, clientes, rotas, números de escala, tickets ou código).
 
 import githubRepos from "./github-repos.json";
+import type { Diagram } from "../lib/diagram";
 
 export type Lang = "pt" | "en";
 export type T = Record<Lang, string>;
@@ -58,6 +59,10 @@ export const ui = {
   },
   footer: { pt: "Feito com Astro, hospedado na Vercel.", en: "Built with Astro, hosted on Vercel." },
   source: { pt: "código-fonte", en: "source" },
+  legendSync: { pt: "chamada", en: "call" },
+  legendAsync: { pt: "assíncrono ou agendado", en: "async or scheduled" },
+  legendStore: { pt: "dados", en: "data" },
+  legendExternal: { pt: "externo", en: "external" },
 } satisfies Record<string, T | Record<string, T>>;
 
 export const hero = {
@@ -105,6 +110,8 @@ export interface Project {
   problem: T;
   constraints: T[];
   flow: T[];
+  /** Diagrama de arquitetura; sem ele, o estudo de caso mostra só o fluxo em lista. */
+  diagram?: Diagram;
   flowNote: T;
   decisions: Decision[];
   ai: T;
@@ -151,6 +158,32 @@ export const projects: Project[] = [
       { pt: "Workers de leitura incremental", en: "Incremental read workers" },
       { pt: "ERP", en: "ERP" },
     ],
+    diagram: {
+      cols: [
+        { pt: "Configuração", en: "Setup" },
+        { pt: "Agendamento", en: "Scheduling" },
+        { pt: "Fila", en: "Queue" },
+        { pt: "Leitura", en: "Reading" },
+        { pt: "Sistemas", en: "Systems" },
+      ],
+      nodes: [
+        { id: "wizard", col: 0, row: 0, label: { pt: "Assistente de integração", en: "Integration wizard" }, sub: { pt: "cliente escolhe a frequência", en: "customer picks the frequency" } },
+        { id: "sched", col: 1, row: 0, label: { pt: "Agendador", en: "Scheduler" }, sub: { pt: "N réplicas, partições com lease", en: "N replicas, leased partitions" } },
+        { id: "state", col: 1, row: 1, kind: "store", label: { pt: "Estado", en: "State" }, sub: { pt: "leases, heartbeats e cursores", en: "leases, heartbeats and cursors" } },
+        { id: "queue", col: 2, row: 0, kind: "store", label: { pt: "Fila", en: "Queue" }, sub: { pt: "jobs com disparo disperso", en: "jittered jobs" } },
+        { id: "workers", col: 3, row: 0, label: { pt: "Workers", en: "Workers" }, sub: { pt: "leitura incremental por cursor", en: "incremental reads by cursor" } },
+        { id: "erp", col: 4, row: 0, kind: "external", label: { pt: "ERP do cliente", en: "Customer ERP" }, sub: { pt: "só o que mudou desde o cursor", en: "only what changed since the cursor" } },
+        { id: "platform", col: 4, row: 1, label: { pt: "Plataforma de integração", en: "Integration platform" }, sub: { pt: "segue o fluxo do cliente", en: "runs the customer's flow" } },
+      ],
+      edges: [
+        { from: "wizard", to: "sched" },
+        { from: "sched", to: "state" },
+        { from: "sched", to: "queue", dashed: true },
+        { from: "queue", to: "workers", dashed: true },
+        { from: "workers", to: "erp" },
+        { from: "workers", to: "platform" },
+      ],
+    },
     flowNote: {
       pt: "Diagrama genérico, desenhado para este site. Quem agenda só publica na fila; quem executa só consome. Cada parte escala de forma independente.",
       en: "Generic diagram drawn for this site. The scheduler only publishes to the queue; workers only consume. Each part scales independently.",
@@ -227,6 +260,37 @@ export const projects: Project[] = [
       { pt: "Postgres: RLS, RPCs e fila de decisões", en: "Postgres: RLS, RPCs and decision queue" },
       { pt: "PWA e WhatsApp com botões", en: "PWA and WhatsApp with buttons" },
     ],
+    diagram: {
+      cols: [
+        { pt: "Fora do app", en: "Outside" },
+        { pt: "Edge Functions", en: "Edge Functions" },
+        { pt: "Postgres", en: "Postgres" },
+        { pt: "App", en: "App" },
+      ],
+      nodes: [
+        { id: "banks", col: 0, row: 0, kind: "external", label: { pt: "Bancos", en: "Banks" }, sub: { pt: "Open Finance via Pluggy", en: "Open Finance via Pluggy" } },
+        { id: "wa", col: 0, row: 1.5, kind: "external", label: { pt: "WhatsApp", en: "WhatsApp" }, sub: { pt: "resumo e botões (Uazapi)", en: "digest and buttons (Uazapi)" } },
+        { id: "sync", col: 1, row: 0, label: { pt: "pluggy-sync", en: "pluggy-sync" }, sub: { pt: "webhook e sincronização", en: "webhook and sync" } },
+        { id: "notify", col: 1, row: 1, label: { pt: "notify", en: "notify" }, sub: { pt: "resumo, alertas e decisões", en: "digest, alerts and decisions" } },
+        { id: "wh", col: 1, row: 2, label: { pt: "whatsapp-webhook", en: "whatsapp-webhook" }, sub: { pt: "cliques e comandos", en: "taps and commands" } },
+        { id: "rpc", col: 2, row: 0, kind: "store", label: { pt: "RLS + RPCs", en: "RLS + RPCs" }, sub: { pt: "saldo, ciclo, orçamento", en: "balance, cycle, budget" } },
+        { id: "queue", col: 2, row: 1, kind: "store", label: { pt: "Fila de decisões", en: "Decision queue" }, sub: { pt: "até 3, com recomendação", en: "up to 3, with a recommendation" } },
+        { id: "cron", col: 2, row: 2, label: { pt: "pg_cron", en: "pg_cron" }, sub: { pt: "agenda sync e envios", en: "schedules sync and sends" } },
+        { id: "pwa", col: 3, row: 0.5, label: { pt: "PWA (Next.js)", en: "PWA (Next.js)" }, sub: { pt: "Hoje, extrato, metas", en: "Today, statement, goals" } },
+      ],
+      edges: [
+        { from: "banks", to: "sync", dashed: true },
+        { from: "sync", to: "rpc" },
+        { from: "rpc", to: "queue" },
+        { from: "pwa", to: "rpc" },
+        { from: "pwa", to: "queue" },
+        { from: "cron", to: "notify", dashed: true },
+        { from: "queue", to: "notify" },
+        { from: "notify", to: "wa" },
+        { from: "wa", to: "wh", dashed: true },
+        { from: "wh", to: "queue" },
+      ],
+    },
     flowNote: {
       pt: "Os números saem do Postgres (SQL determinístico e testado). App e WhatsApp mostram a mesma fila de decisões e resolvem com um toque.",
       en: "Numbers come from Postgres (deterministic, tested SQL). The app and WhatsApp show the same decision queue and resolve it in one tap.",
@@ -305,6 +369,34 @@ export const projects: Project[] = [
       { pt: "Lambda", en: "Lambda" },
       { pt: "DynamoDB on-demand", en: "DynamoDB on-demand" },
     ],
+    diagram: {
+      cols: [
+        { pt: "Público", en: "Audience" },
+        { pt: "Borda", en: "Edge" },
+        { pt: "Origens", en: "Origins" },
+        { pt: "Computação", en: "Compute" },
+        { pt: "Dados", en: "Data" },
+      ],
+      nodes: [
+        { id: "phone", col: 0, row: 0, kind: "external", label: { pt: "Celulares", en: "Phones" }, sub: { pt: "toques em lote, 1 req/s", en: "batched taps, 1 req/s" } },
+        { id: "screen", col: 0, row: 1, kind: "external", label: { pt: "Telão", en: "Big screen" }, sub: { pt: "placar ao vivo", en: "live score" } },
+        { id: "admin", col: 0, row: 2, kind: "external", label: { pt: "Admin", en: "Admin" }, sub: { pt: "conduz a partida", en: "runs the match" } },
+        { id: "cf", col: 1, row: 1, label: { pt: "CloudFront", en: "CloudFront" }, sub: { pt: "um endereço, HTTPS, sem CORS", en: "one address, HTTPS, no CORS" } },
+        { id: "s3", col: 2, row: 0.5, kind: "store", label: { pt: "S3", en: "S3" }, sub: { pt: "páginas estáticas", en: "static pages" } },
+        { id: "api", col: 2, row: 1.5, label: { pt: "API Gateway", en: "API Gateway" }, sub: { pt: "rotas /api", en: "/api routes" } },
+        { id: "lambda", col: 3, row: 1.5, label: { pt: "Lambda", en: "Lambda" }, sub: { pt: "jogo, antitrapaça, relógio", en: "game, anti-cheat, clock" } },
+        { id: "ddb", col: 4, row: 1.5, kind: "store", label: { pt: "DynamoDB", en: "DynamoDB" }, sub: { pt: "on-demand", en: "on-demand" } },
+      ],
+      edges: [
+        { from: "phone", to: "cf" },
+        { from: "screen", to: "cf" },
+        { from: "admin", to: "cf" },
+        { from: "cf", to: "s3" },
+        { from: "cf", to: "api" },
+        { from: "api", to: "lambda" },
+        { from: "lambda", to: "ddb" },
+      ],
+    },
     flowNote: {
       pt: "CloudFront com duas origens deixa páginas e API no mesmo endereço: HTTPS e sem CORS. Cada peça corresponde a uma \"caixinha\" da aula: armazenamento, serverless e banco.",
       en: "CloudFront with two origins serves pages and API from one address: HTTPS and no CORS. Each piece maps to a box from class: storage, serverless and database.",
@@ -379,6 +471,28 @@ export const projects: Project[] = [
       { pt: "API", en: "API" },
       { pt: "Dashboard React + ApexCharts", en: "React + ApexCharts dashboard" },
     ],
+    diagram: {
+      cols: [
+        { pt: "Dados", en: "Data" },
+        { pt: "Análise", en: "Analysis" },
+        { pt: "Serviço", en: "Service" },
+        { pt: "Interface", en: "Interface" },
+        { pt: "Decisão", en: "Decision" },
+      ],
+      nodes: [
+        { id: "sales", col: 0, row: 0, kind: "store", label: { pt: "Vendas", en: "Sales" }, sub: { pt: "planilhas brutas do desafio", en: "raw challenge spreadsheets" } },
+        { id: "py", col: 1, row: 0, label: { pt: "Python", en: "Python" }, sub: { pt: "previsão e KPIs", en: "forecast and KPIs" } },
+        { id: "api", col: 2, row: 0, label: { pt: "API", en: "API" }, sub: { pt: "entrega os resultados", en: "serves the results" } },
+        { id: "ui", col: 3, row: 0, label: { pt: "Dashboard", en: "Dashboard" }, sub: { pt: "React + ApexCharts", en: "React + ApexCharts" } },
+        { id: "mgr", col: 4, row: 0, kind: "external", label: { pt: "Gerente", en: "Manager" }, sub: { pt: "faturamento, metas, produtos", en: "revenue, goals, products" } },
+      ],
+      edges: [
+        { from: "sales", to: "py" },
+        { from: "py", to: "api" },
+        { from: "api", to: "ui" },
+        { from: "ui", to: "mgr" },
+      ],
+    },
     flowNote: {
       pt: "O front consome uma API alimentada pelo modelo de previsão e pelos KPIs calculados em Python.",
       en: "The frontend consumes an API fed by the forecast model and KPIs computed in Python.",
