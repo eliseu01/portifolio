@@ -4,6 +4,18 @@
 
 import githubRepos from "./github-repos.json";
 import type { Diagram } from "../lib/diagram";
+import type { ImageMetadata } from "astro";
+import guerraTelao from "../assets/shots/guerra-telao.png";
+import guerraCelular from "../assets/shots/guerra-celular.png";
+import dashboardVisaoGeral from "../assets/shots/dashboard-visao-geral.png";
+import dashboardGrafico from "../assets/shots/dashboard-grafico.png";
+
+/** Captura de tela de um estudo de caso. `phone` = tela de celular (mostrada estreita ao lado da larga). */
+export interface Shot {
+  src: ImageMetadata;
+  alt: T;
+  phone?: boolean;
+}
 
 export type Lang = "pt" | "en";
 export type T = Record<Lang, string>;
@@ -113,6 +125,8 @@ export interface Project {
   /** Diagrama de arquitetura; sem ele, o estudo de caso mostra só o fluxo em lista. */
   diagram?: Diagram;
   flowNote: T;
+  /** Capturas de tela reais, logo abaixo do resumo. Só para projetos sem dados sensíveis. */
+  shots?: { items: Shot[]; caption: T };
   decisions: Decision[];
   ai: T;
   results: T[];
@@ -401,6 +415,29 @@ export const projects: Project[] = [
       pt: "CloudFront com duas origens deixa páginas e API no mesmo endereço: HTTPS e sem CORS. Cada peça corresponde a uma \"caixinha\" da aula: armazenamento, serverless e banco.",
       en: "CloudFront with two origins serves pages and API from one address: HTTPS and no CORS. Each piece maps to a box from class: storage, serverless and database.",
     },
+    shots: {
+      items: [
+        {
+          src: guerraTelao,
+          alt: {
+            pt: "Telão do jogo: Laranja Lambda com 3.412 toques e 74 jogadores, Verde DynamoDB com 2.987 e 71, a corda no meio e 24 segundos restantes.",
+            en: "Big screen: Orange Lambda with 3,412 taps and 74 players, Green DynamoDB with 2,987 and 71, the rope in the middle and 24 seconds left.",
+          },
+        },
+        {
+          src: guerraCelular,
+          phone: true,
+          alt: {
+            pt: "Tela do celular de um jogador da equipe laranja: contagem regressiva e um botão grande escrito PUXA!",
+            en: "A player's phone on the orange team: countdown and a big PUXA! (pull) button.",
+          },
+        },
+      ],
+      caption: {
+        pt: "Telão e celular, com o código do jogo. A infraestrutura do evento já foi desligada, então a rodada foi simulada localmente para estas capturas.",
+        en: "Big screen and phone, running the game's code. The event infrastructure has been torn down, so the round was simulated locally for these captures.",
+      },
+    },
     decisions: [
       {
         decision: { pt: "Polling com toques enviados em lote (1 requisição por segundo por celular).", en: "Polling, with taps sent in batches (1 request per second per phone)." },
@@ -496,6 +533,28 @@ export const projects: Project[] = [
     flowNote: {
       pt: "O front consome uma API alimentada pelo modelo de previsão e pelos KPIs calculados em Python.",
       en: "The frontend consumes an API fed by the forecast model and KPIs computed in Python.",
+    },
+    shots: {
+      items: [
+        {
+          src: dashboardVisaoGeral,
+          alt: {
+            pt: "Visão geral do dashboard: 96,3% de atendimento médio em 90 dias, previsão total de 12.204 kg, vendas de 12.123 kg e 17,2 kg estragados.",
+            en: "Dashboard overview: 96.3% average fulfillment over 90 days, 12,204 kg forecast, 12,123 kg sold and 17.2 kg spoiled.",
+          },
+        },
+        {
+          src: dashboardGrafico,
+          alt: {
+            pt: "Gráfico de linhas comparando a previsão (azul, estável perto de 135 kg/dia) com as vendas realizadas (amarelo, oscilando entre 80 e 195 kg/dia) de 24/06 a 19/09.",
+            en: "Line chart comparing the forecast (blue, steady around 135 kg/day) with actual sales (yellow, swinging between 80 and 195 kg/day) from Jun 24 to Sep 19.",
+          },
+        },
+      ],
+      caption: {
+        pt: "Capturas da demo pública: visão geral e previsão × vendas dos últimos 90 dias.",
+        en: "Captures from the public demo: overview and forecast × sales over the last 90 days.",
+      },
     },
     decisions: [
       {
