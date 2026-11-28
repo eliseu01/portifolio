@@ -41,12 +41,20 @@ const views: { mode: "wide" | "narrow"; l: Layout }[] = [
           <path class="arrow" d="M0 0 L10 5 L0 10 z" />
         </marker>
       </defs>
-      {l.titles.map((t) => (
-        <text class="title" x={t.x} y={t.y} text-anchor={t.anchor} font-size={l.font.title}>{t.text}</text>
-      ))}
       {l.edges.map((e) => (
         <path class:list={["edge", { dashed: e.dashed }]} d={e.d} marker-end={`url(#${id}-${mode}-arrow)`} />
       ))}
+      {/* Títulos depois das setas, com fundo: no celular as setas passam por trás deles. */}
+      {l.titles.map((t) => {
+        const w = t.text.length * l.font.title * 0.66 + 10;
+        const x = t.anchor === "middle" ? t.x - w / 2 : t.x - 4;
+        return (
+          <g>
+            <rect class="title-bg" x={x} y={t.y - l.font.title - 3} width={w} height={l.font.title + 8} rx="4" />
+            <text class="title" x={t.x} y={t.y} text-anchor={t.anchor} font-size={l.font.title}>{t.text}</text>
+          </g>
+        );
+      })}
       {l.nodes.map((n) => {
         const top = n.y + l.font.pad + l.font.label * 0.85;
         return (
@@ -97,7 +105,7 @@ const views: { mode: "wide" | "narrow"; l: Layout }[] = [
   @media (min-width: 1000px) {
     .diagram {
       width: 920px;
-      margin-left: calc((720px - 920px) / 2);
+      margin-left: calc((100% - 920px) / 2);
     }
     svg.v-wide {
       display: block;
@@ -111,6 +119,9 @@ const views: { mode: "wide" | "narrow"; l: Layout }[] = [
     font-family: var(--mono);
     letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+  .title-bg {
+    fill: var(--bg);
   }
   .edge {
     fill: none;

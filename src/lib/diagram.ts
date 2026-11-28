@@ -125,12 +125,14 @@ export function layout(diagram: Diagram, lang: Lang, mode: Mode): Layout {
       sub: n.sub ? wrap(n.sub[lang], Math.floor(inner / (s.sub * SANS_EM))) : [],
     });
   }
-  const h = Math.max(
-    ...diagram.nodes.map((n) => {
-      const t = text.get(n.id)!;
-      return s.pad * 2 + t.label.length * s.line + (t.sub.length ? 4 + t.sub.length * s.subLine : 0);
-    }),
-  );
+  const need = (n: DiagramNode) => {
+    const t = text.get(n.id)!;
+    return s.pad * 2 + t.label.length * s.line + (t.sub.length ? 4 + t.sub.length * s.subLine : 0);
+  };
+  // No PC todas as caixas têm a mesma altura (as linhas se alinham entre colunas);
+  // no celular cada linha tem a sua, para caixas largas não sobrarem vazias.
+  const h = Math.max(...diagram.nodes.map(need));
+  const rowH = (c: number) => Math.max(...diagram.nodes.filter((n) => n.col === c).map(need));
 
   // 3. Posições.
   const nodes: PlacedNode[] = [];
@@ -152,13 +154,14 @@ export function layout(diagram: Diagram, lang: Lang, mode: Mode): Layout {
       titles.push({ text: diagram.cols[c][lang], x: 0, y: y + s.title + 2, anchor: "start" });
       y += s.titleH;
       const inRow = diagram.nodes.filter((n) => n.col === c).sort((a, b) => a.row - b.row);
+      const hr = rowH(c);
       let x = 0;
       for (const n of inRow) {
         const w = widthOf.get(n.id)!;
-        nodes.push({ id: n.id, kind: n.kind ?? "service", x, y, w, h, ...text.get(n.id)! });
+        nodes.push({ id: n.id, kind: n.kind ?? "service", x, y, w, h: hr, ...text.get(n.id)! });
         x += w + s.colGap;
       }
-      y += h + (c < nCols - 1 ? s.rowGap : 0);
+      y += hr + (c < nCols - 1 ? s.rowGap : 0);
     }
     height = y;
   }
