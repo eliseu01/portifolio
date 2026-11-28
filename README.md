@@ -11,6 +11,15 @@ Portfólio pessoal de Eliseu Coelho, em português (`/`) e inglês (`/en`).
 - **Confidencialidade:** o trabalho no Mercado Eletrônico é descrito em termos genéricos, sem nomes internos,
   clientes, números de escala ou código.
 
+## Automação
+
+- **Outros projetos** vêm do GitHub: todo repositório público com o tópico `portfolio` entra na lista (os que já
+  têm estudo de caso não se repetem). `scripts/sync-github.mjs` gera `src/data/github-repos.json`, e o workflow
+  [Sincronizar projetos do GitHub](.github/workflows/sync-github.yml) roda toda segunda e abre um PR quando a lista
+  muda. Descrições bilíngues ficam em `moreProjectDesc` (`src/data/site.ts`).
+- **CI:** [`ci.yml`](.github/workflows/ci.yml) roda `astro check` + build em todo PR; a Vercel publica um preview
+  de cada PR e só a `main` vai para produção.
+
 ## Rodar
 
 ```bash

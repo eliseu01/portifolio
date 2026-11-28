@@ -1,0 +1,57 @@
+[
+  {
+    "name": "portifolio",
+    "url": "https://github.com/eliseu01/portifolio",
+    "description": "Portfólio pessoal de Eliseu Coelho: React, TypeScript e Tailwind",
+    "language": "TypeScript",
+    "topics": [
+      "astro",
+      "typescript"
+    ]
+  },
+  {
+    "name": "dotnet-estudo",
+    "url": "https://github.com/eliseu01/dotnet-estudo",
+    "description": "Worker .NET C# que bate numa API a cada 3 minutos, e persiste no Postgres via EF Core + Npgsql",
+    "language": "C#",
+    "topics": [
+      "csharp",
+      "dotnet",
+      "entity-framework-core",
+      "postgresql"
+    ]
+  },
+  {
+    "name": "extracao_de_dados",
+    "url": "https://github.com/eliseu01/extracao_de_dados",
+    "description": "Notebook Python para extração e visualização de dados financeiros",
+    "language": "Jupyter Notebook",
+    "topics": [
+      "data-analysis",
+      "jupyter-notebook",
+      "python"
+    ]
+  },
+  {
+    "name": "work-up-connect",
+    "url": "https://github.com/eliseu01/work-up-connect",
+    "description": "Aplicação web em React, TypeScript e Tailwind criada com Lovable",
+    "language": "TypeScript",
+    "topics": [
+      "react",
+      "tailwindcss",
+      "typescript"
+    ]
+  },
+  {
+    "name": "house_price_prediction",
+    "url": "https://github.com/eliseu01/house_price_prediction",
+    "description": "Previsão de preços de imóveis com machine learning (Jupyter Notebook)",
+    "language": "Jupyter Notebook",
+    "topics": [
+      "jupyter-notebook",
+      "machine-learning",
+      "python"
+    ]
+  }
+]

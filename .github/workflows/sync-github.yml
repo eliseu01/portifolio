@@ -1,0 +1,40 @@
+# Toda segunda de manhã, busca no GitHub os repositórios com o tópico "portfolio" e, se a lista mudou,
+# abre (ou atualiza) um PR. A Vercel gera o preview do PR; você revisa e faz o merge.
+#
+# Detalhe: PRs abertos com o GITHUB_TOKEN não disparam outros workflows (o CI não roda neles).
+# Por isso o build é feito aqui mesmo, antes de abrir o PR.
+name: Sincronizar projetos do GitHub
+on:
+  schedule:
+    - cron: "0 11 * * 1" # segunda, 08:00 em São Paulo
+  workflow_dispatch: # botão "Run workflow" na aba Actions
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: node scripts/sync-github.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npm ci
+      - run: npm run build
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/sync-github
+          commit-message: "Outros projetos: sincroniza com os repositórios do GitHub"
+          title: "Outros projetos: sincroniza com o GitHub"
+          body: |
+            Atualização automática de `src/data/github-repos.json` (repositórios públicos com o tópico `portfolio`).
+
+            - O build já passou neste workflow.
+            - Confira o preview da Vercel abaixo antes do merge.
+            - Projeto novo sem descrição bilíngue? Adicione em `moreProjectDesc` (`src/data/site.ts`) neste mesmo PR.
+          labels: automatico
+          delete-branch: true

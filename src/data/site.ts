@@ -2,6 +2,8 @@
 // Regra de confidencialidade: trabalho no Mercado Eletrônico é descrito em termos genéricos
 // (nada de nomes internos, clientes, rotas, números de escala, tickets ou código).
 
+import githubRepos from "./github-repos.json";
+
 export type Lang = "pt" | "en";
 export type T = Record<Lang, string>;
 
@@ -409,32 +411,27 @@ export const projects: Project[] = [
   },
 ];
 
-export const moreProjects: { name: string; href: string; desc: T; tags: string[] }[] = [
-  {
-    name: "dotnet-estudo",
-    href: "https://github.com/eliseu01/dotnet-estudo",
-    desc: { pt: "Worker em C# que sincroniza uma API externa com o Postgres via EF Core.", en: "C# worker that syncs an external API into Postgres with EF Core." },
-    tags: [".NET", "EF Core", "PostgreSQL"],
-  },
-  {
-    name: "work-up-connect",
-    href: "https://github.com/eliseu01/work-up-connect",
-    desc: { pt: "Aplicação web em React, TypeScript e Tailwind.", en: "Web app in React, TypeScript and Tailwind." },
-    tags: ["React", "TypeScript"],
-  },
-  {
-    name: "house_price_prediction",
-    href: "https://github.com/eliseu01/house_price_prediction",
-    desc: { pt: "Previsão de preços de imóveis com machine learning.", en: "House price prediction with machine learning." },
-    tags: ["Python", "ML"],
-  },
-  {
-    name: "extracao_de_dados",
-    href: "https://github.com/eliseu01/extracao_de_dados",
-    desc: { pt: "Extração e visualização de dados financeiros em Python.", en: "Financial data extraction and visualization in Python." },
-    tags: ["Python", "Jupyter"],
-  },
-];
+// "Outros projetos" vem do GitHub: todo repositório público com o tópico "portfolio" entra sozinho
+// (scripts/sync-github.mjs gera github-repos.json; o workflow semanal abre um PR quando muda).
+// Aqui ficam só as descrições bilíngues escritas à mão; sem uma, vale a descrição do GitHub nos dois idiomas.
+const moreProjectDesc: Record<string, T> = {
+  "dotnet-estudo": { pt: "Worker em C# que sincroniza uma API externa com o Postgres via EF Core.", en: "C# worker that syncs an external API into Postgres with EF Core." },
+  "work-up-connect": { pt: "Aplicação web em React, TypeScript e Tailwind.", en: "Web app in React, TypeScript and Tailwind." },
+  house_price_prediction: { pt: "Previsão de preços de imóveis com machine learning.", en: "House price prediction with machine learning." },
+  extracao_de_dados: { pt: "Extração e visualização de dados financeiros em Python.", en: "Financial data extraction and visualization in Python." },
+};
+
+// Repositórios que já têm estudo de caso (ou que são este site) não se repetem na lista.
+const featured = new Set([...projects.flatMap((p) => p.links.map((l) => l.href)), `${site.github}/portifolio`]);
+
+export const moreProjects: { name: string; href: string; desc: T; tags: string[] }[] = githubRepos
+  .filter((r) => !featured.has(r.url))
+  .map((r) => ({
+    name: r.name,
+    href: r.url,
+    desc: moreProjectDesc[r.name] ?? { pt: r.description, en: r.description },
+    tags: r.topics,
+  }));
 
 export interface Job {
   org: string;
