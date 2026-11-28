@@ -1,0 +1,40 @@
+# Toda segunda, confere se algum link do site quebrou (repositório renomeado, demo fora do ar, página movida).
+# Se achar link quebrado, abre uma issue com a lista; se estiver tudo certo, não faz nada.
+# Links internos são resolvidos contra o site em produção.
+name: Links quebrados
+on:
+  schedule:
+    - cron: "30 11 * * 1" # segunda, 08:30 em São Paulo (depois da sincronização dos projetos)
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          # O LinkedIn bloqueia robôs (responde 999), então fica de fora.
+          args: >-
+            --no-progress
+            --base-url https://eliseucoelho.vercel.app
+            --exclude linkedin.com
+            --max-retries 3
+            'dist/**/*.html'
+          output: lychee-report.md
+          fail: false
+      - if: steps.lychee.outputs.exit_code != 0
+        uses: peter-evans/create-issue-from-file@v5
+        with:
+          title: Links quebrados no portfólio
+          content-filepath: lychee-report.md
+          labels: automatico

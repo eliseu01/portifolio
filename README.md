@@ -19,6 +19,8 @@ Portfólio pessoal de Eliseu Coelho, em português (`/`) e inglês (`/en`).
   muda. Descrições bilíngues ficam em `moreProjectDesc` (`src/data/site.ts`).
 - **CI:** [`ci.yml`](.github/workflows/ci.yml) roda `astro check` + build em todo PR; a Vercel publica um preview
   de cada PR e só a `main` vai para produção.
+- **Links quebrados:** [`links.yml`](.github/workflows/links.yml) confere todos os links do site toda segunda e
+  abre uma issue se algum quebrou.
 
 ## Rodar
 

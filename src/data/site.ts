@@ -204,7 +204,7 @@ export const projects: Project[] = [
       pt: "Finanças, metas e rotina num só app, com assistente no WhatsApp. Construído com um time de agentes de IA.",
       en: "Finances, goals and routines in one app, with a WhatsApp assistant. Built with a team of AI agents.",
     },
-    metric: { pt: "4 bancos via Open Finance · 517 testes automatizados", en: "4 banks via Open Finance · 517 automated tests" },
+    metric: { pt: "4 bancos via Open Finance · 570+ testes automatizados", en: "4 banks via Open Finance · 570+ automated tests" },
     tags: ["Next.js", "Supabase", "Postgres + RLS", "Deno", "AI agents"],
     role: { pt: "Produto, design e engenharia (projeto pessoal)", en: "Product, design and engineering (personal project)" },
     period: { pt: "2026 – hoje", en: "2026 – present" },
@@ -258,13 +258,17 @@ export const projects: Project[] = [
       },
     ],
     ai: {
-      pt: "O Manager é construído por um time de 9 agentes de IA com papéis (produto, UX, back-end, front-end, QA, segurança, dados financeiros, release), cada um com modelo e esforço definidos por risco. Toda funcionalidade passa por história com critérios de aceite, aprovação humana antes de construir, testes, revisão de segurança e uma segunda aprovação antes de publicar. Os agentes aceleram; as decisões são minhas.",
-      en: "Manager is built by a team of 9 AI agents with roles (product, UX, backend, frontend, QA, security, financial data, release), each with a model and effort level set by risk. Every feature goes through a story with acceptance criteria, human approval before building, tests, a security review and a second approval before shipping. Agents speed things up; I make the decisions.",
+      pt: "O Manager é construído por um time de 9 agentes de IA com papéis (produto, UX, back-end, front-end, QA, segurança, dados financeiros, release), cada um com modelo e esforço definidos por risco. Toda funcionalidade passa por história com critérios de aceite, aprovação humana antes de construir, testes, revisão de segurança e uma segunda aprovação antes de publicar. Os agentes aceleram; as decisões são minhas. A operação também é delegada: o CI roda as quatro checagens em todo pull request, um agente agendado confere a saúde do sistema toda semana (sincronização bancária, cron, envios de WhatsApp, logs) e outro analisa o uso real a cada ciclo para propor o backlog.",
+      en: "Manager is built by a team of 9 AI agents with roles (product, UX, backend, frontend, QA, security, financial data, release), each with a model and effort level set by risk. Every feature goes through a story with acceptance criteria, human approval before building, tests, a security review and a second approval before shipping. Agents speed things up; I make the decisions. Operations are delegated too: CI runs the four checks on every pull request, a scheduled agent checks system health every week (bank sync, cron, WhatsApp sends, logs) and another one analyzes real usage every cycle to propose the backlog.",
     },
     results: [
-      { pt: "517 testes automatizados, mais testes SQL de integração e vetores espelhados SQL ⇄ TypeScript.", en: "517 automated tests, plus SQL integration tests and mirrored SQL ⇄ TypeScript vectors." },
+      { pt: "570+ testes automatizados, mais testes SQL de integração e vetores espelhados SQL ⇄ TypeScript.", en: "570+ automated tests, plus SQL integration tests and mirrored SQL ⇄ TypeScript vectors." },
       { pt: "Resumo da manhã no WhatsApp com botões que resolvem decisões pela mesma RPC do app.", en: "Morning WhatsApp digest with buttons that resolve decisions through the same RPC as the app." },
       { pt: "Categorizador que aprende: corrigir uma vez cria a regra para as próximas.", en: "A categorizer that learns: correct once and it creates the rule for next time." },
+      {
+        pt: "Na primeira execução, a rotina de saúde achou uma queda do provedor de WhatsApp que o app não mostrava; a função de envio passou a registrar falhas em vez de responder sucesso.",
+        en: "On its first run, the health routine found a WhatsApp provider outage the app did not show; the send function now records failures instead of reporting success.",
+      },
     ],
     differently: [
       { pt: "Instrumentar eventos de uso desde o primeiro dia, para decidir o backlog por comportamento real.", en: "Instrument usage events from day one, so real behavior drives the backlog." },
@@ -486,8 +490,8 @@ export const experience: Job[] = [
 export const aiSection = {
   title: { pt: "Como eu uso IA", en: "How I use AI" },
   body: {
-    pt: "Uso IA para acelerar, não para decidir. No Manager, um time de 9 agentes trabalha com papéis, critérios de aceite e testes, com o modelo de cada um escolhido pelo risco. Toda mudança passa por checagens automáticas e revisão humana antes de ir ao ar. Dinheiro e regras de negócio são calculados de forma determinística; o texto gerado por IA só explica os números. No trabalho, uso Claude Code com skills próprias e o MCP do GitLab para investigar bugs, revisar código e automatizar mudanças repetitivas em lote.",
-    en: "I use AI to go faster, not to decide. In Manager, a team of 9 agents works with roles, acceptance criteria and tests, each one's model chosen by risk. Every change passes automated checks and human review before shipping. Money and business rules are computed deterministically; AI-generated text only explains the numbers. At work I use Claude Code with custom skills and the GitLab MCP to investigate bugs, review code and automate repetitive changes in batches.",
+    pt: "Uso IA para acelerar, não para decidir. No Manager, um time de 9 agentes trabalha com papéis, critérios de aceite e testes, com o modelo de cada um escolhido pelo risco. Toda mudança passa por checagens automáticas e revisão humana antes de ir ao ar. Dinheiro e regras de negócio são calculados de forma determinística; o texto gerado por IA só explica os números. No trabalho, uso Claude Code com skills próprias e o MCP do GitLab para investigar bugs, revisar código e automatizar mudanças repetitivas em lote. O trabalho recorrente também é delegado: agentes agendados checam a saúde do Manager e analisam o uso, e robôs no GitHub Actions mantêm este portfólio e meu perfil atualizados abrindo pull requests que eu reviso.",
+    en: "I use AI to go faster, not to decide. In Manager, a team of 9 agents works with roles, acceptance criteria and tests, each one's model chosen by risk. Every change passes automated checks and human review before shipping. Money and business rules are computed deterministically; AI-generated text only explains the numbers. At work I use Claude Code with custom skills and the GitLab MCP to investigate bugs, review code and automate repetitive changes in batches. Recurring work is delegated too: scheduled agents check Manager's health and analyze usage, and GitHub Actions bots keep this portfolio and my profile up to date by opening pull requests I review.",
   },
   points: [
     { pt: "Especificação antes do código", en: "Spec before code" },
@@ -504,8 +508,8 @@ export const now = {
       en: "At work: taking the scheduled ERP connector from the first environment to production.",
     },
     {
-      pt: "No Manager: fechando o categorizador que aprende e a fila de decisões no WhatsApp.",
-      en: "In Manager: wrapping up the learning categorizer and the WhatsApp decision queue.",
+      pt: "No Manager: levando os cofrinhos para a fila de decisões (cobrir a fatura do cartão com a reserva) e delegando a operação a agentes agendados.",
+      en: "In Manager: bringing savings pots into the decision queue (cover the card bill from savings) and handing operations to scheduled agents.",
     },
     {
       pt: "Na comunidade: próximos projetos práticos do AWS Student Builder Group da UNDB.",
