@@ -1,6 +1,7 @@
 ---
 import { ui, badges, paths, projects, type Lang, type Project } from "../data/site";
 import Diagram from "./Diagram.astro";
+import { Image } from "astro:assets";
 
 interface Props {
   lang: Lang;
@@ -33,6 +34,24 @@ const next = projects[(idx + 1) % projects.length];
     </div>
     <div class="full"><dt class="mono">{ui.stack[lang]}</dt><dd><ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul></dd></div>
   </dl>
+
+  {p.shots && (
+    <figure class="shots">
+      <div class:list={["shot-grid", { "with-phone": p.shots.items.some((s) => s.phone) }]}>
+        {p.shots.items.map((s, i) => (
+          <Image
+            src={s.src}
+            alt={s.alt[lang]}
+            class:list={["shot", { phone: s.phone }]}
+            widths={s.phone ? [260, 520] : [720, 1440]}
+            sizes={s.phone ? "(min-width: 1000px) 220px, 240px" : "(min-width: 1000px) 680px, 100vw"}
+            loading={i === 0 ? "eager" : "lazy"}
+          />
+        ))}
+      </div>
+      <figcaption class="muted">{p.shots.caption[lang]}</figcaption>
+    </figure>
+  )}
 
   <section>
     <h2>{ui.problem[lang]}</h2>
@@ -187,6 +206,39 @@ const next = projects[(idx + 1) % projects.length];
   }
   figure {
     margin: 0;
+  }
+  .shots {
+    margin-top: 32px;
+  }
+  .shot-grid {
+    display: grid;
+    gap: 16px;
+  }
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .shot.phone {
+    max-width: 240px;
+    margin: 0 auto;
+    border-radius: 20px;
+  }
+  @media (min-width: 1000px) {
+    .shots {
+      width: 920px;
+      margin-left: calc((100% - 920px) / 2);
+    }
+    .shot-grid.with-phone {
+      grid-template-columns: 1fr 220px;
+      align-items: center;
+    }
+    .shot.phone {
+      max-width: none;
+    }
   }
   .sr-only {
     position: absolute;
