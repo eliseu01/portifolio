@@ -1,0 +1,46 @@
+# Roda o Lighthouse no build de cada PR e falha se desempenho, acessibilidade, boas práticas ou SEO
+# caírem abaixo do mínimo definido em lighthouserc.json. As notas aparecem num comentário no PR
+# (atualizado a cada push) e os relatórios completos ficam nos artefatos do job.
+name: Lighthouse
+on:
+  pull_request:
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx astro build
+      - id: lhci
+        run: npx --yes @lhci/cli@0.16.1 autorun
+        continue-on-error: true
+      - name: Resumo das notas
+        if: always()
+        run: |
+          node scripts/lhci-summary.mjs > lhci-summary.md
+          cat lhci-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Comentário no PR
+        if: always()
+        # PRs do Dependabot recebem um token só de leitura; aí fica só o resumo do job.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr comment ${{ github.event.pull_request.number }} --body-file lhci-summary.md --edit-last --create-if-none
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse
+          path: lhci-report
+      - name: Falhar se alguma nota ficou abaixo do mínimo
+        if: steps.lhci.outcome == 'failure'
+        run: exit 1

@@ -21,6 +21,9 @@ Portfólio pessoal de Eliseu Coelho, em português (`/`) e inglês (`/en`).
   de cada PR e só a `main` vai para produção.
 - **Links quebrados:** [`links.yml`](.github/workflows/links.yml) confere todos os links do site toda segunda e
   abre uma issue se algum quebrou.
+- **Lighthouse:** [`lighthouse.yml`](.github/workflows/lighthouse.yml) mede 4 páginas em todo PR, comenta as notas
+  no PR e falha se alguma ficar abaixo do mínimo em [`lighthouserc.json`](lighthouserc.json). Localmente:
+  `npx astro build && npx @lhci/cli@0.16.1 autorun`.
 
 ## Rodar
 
