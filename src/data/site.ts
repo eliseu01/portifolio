@@ -486,7 +486,7 @@ export const projects: Project[] = [
       en: "A BI dashboard that turns raw sales data into decisions for a store manager. Winner of the Pulse × Supermercado Mateus challenge.",
     },
     metric: { pt: "1º lugar no desafio", en: "1st place in the challenge" },
-    tags: ["React", "Vite", "TypeScript", "ApexCharts", "Python"],
+    tags: ["React", "Vite", "TypeScript", "Recharts", "Python"],
     role: { pt: "Desenvolvimento do front-end e da visualização (equipe)", en: "Frontend and data visualization (team)" },
     period: { pt: "2025", en: "2025" },
     status: { pt: "Premiado · demo no ar", en: "Award-winning · live demo" },
@@ -506,7 +506,7 @@ export const projects: Project[] = [
       { pt: "Dados de vendas", en: "Sales data" },
       { pt: "Previsão e KPIs (Python)", en: "Forecast and KPIs (Python)" },
       { pt: "API", en: "API" },
-      { pt: "Dashboard React + ApexCharts", en: "React + ApexCharts dashboard" },
+      { pt: "Dashboard React + Recharts", en: "React + Recharts dashboard" },
     ],
     diagram: {
       cols: [
@@ -520,7 +520,7 @@ export const projects: Project[] = [
         { id: "sales", col: 0, row: 0, kind: "store", label: { pt: "Vendas", en: "Sales" }, sub: { pt: "planilhas brutas do desafio", en: "raw challenge spreadsheets" } },
         { id: "py", col: 1, row: 0, label: { pt: "Python", en: "Python" }, sub: { pt: "previsão e KPIs", en: "forecast and KPIs" } },
         { id: "api", col: 2, row: 0, label: { pt: "API", en: "API" }, sub: { pt: "entrega os resultados", en: "serves the results" } },
-        { id: "ui", col: 3, row: 0, label: { pt: "Dashboard", en: "Dashboard" }, sub: { pt: "React + ApexCharts", en: "React + ApexCharts" } },
+        { id: "ui", col: 3, row: 0, label: { pt: "Dashboard", en: "Dashboard" }, sub: { pt: "React + Recharts", en: "React + Recharts" } },
         { id: "mgr", col: 4, row: 0, kind: "external", label: { pt: "Gerente", en: "Manager" }, sub: { pt: "faturamento, metas, produtos", en: "revenue, goals, products" } },
       ],
       edges: [
@@ -566,7 +566,7 @@ export const projects: Project[] = [
         },
       },
       {
-        decision: { pt: "Vite + React com ApexCharts.", en: "Vite + React with ApexCharts." },
+        decision: { pt: "Vite + React com Recharts.", en: "Vite + React with Recharts." },
         rejected: { pt: "Ferramenta de BI pronta.", en: "An off-the-shelf BI tool." },
         why: {
           pt: "Interatividade e identidade visual próprias, com iteração rápida nos gráficos durante o desafio.",
