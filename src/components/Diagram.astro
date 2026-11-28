@@ -1,0 +1,178 @@
+---
+// Diagrama de arquitetura em SVG, desenhado no build (zero JavaScript no cliente).
+// Duas versões do mesmo diagrama: larga no PC e vertical no celular; o CSS mostra uma delas.
+// As cores vêm dos tokens do tema, então claro e escuro funcionam sozinhos.
+import { layout, type Diagram, type Layout } from "../lib/diagram";
+import { ui, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+  diagram: Diagram;
+  id: string;
+}
+const { lang, diagram, id } = Astro.props;
+const views: { mode: "wide" | "narrow"; l: Layout }[] = [
+  { mode: "wide", l: layout(diagram, lang, "wide") },
+  { mode: "narrow", l: layout(diagram, lang, "narrow") },
+];
+---
+
+<div class="diagram">
+  {views.map(({ mode, l }) => (
+    <svg
+      class={`v-${mode}`}
+      viewBox={`-2 -2 ${l.width + 4} ${l.height + 4}`}
+      width={l.width}
+      height={l.height}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <marker
+          id={`${id}-${mode}-arrow`}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="8"
+          markerHeight="8"
+          markerUnits="userSpaceOnUse"
+          orient="auto-start-reverse"
+        >
+          <path class="arrow" d="M0 0 L10 5 L0 10 z" />
+        </marker>
+      </defs>
+      {l.titles.map((t) => (
+        <text class="title" x={t.x} y={t.y} text-anchor={t.anchor} font-size={l.font.title}>{t.text}</text>
+      ))}
+      {l.edges.map((e) => (
+        <path class:list={["edge", { dashed: e.dashed }]} d={e.d} marker-end={`url(#${id}-${mode}-arrow)`} />
+      ))}
+      {l.nodes.map((n) => {
+        const top = n.y + l.font.pad + l.font.label * 0.85;
+        return (
+          <g class={`node ${n.kind}`}>
+            <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="10" />
+            {n.label.map((line, i) => (
+              <text class="label" x={n.x + l.font.pad} y={top + i * l.font.line} font-size={l.font.label}>{line}</text>
+            ))}
+            {n.sub.map((line, i) => (
+              <text
+                class="sub"
+                x={n.x + l.font.pad}
+                y={top + n.label.length * l.font.line + 4 + i * l.font.subLine}
+                font-size={l.font.sub}
+              >{line}</text>
+            ))}
+          </g>
+        );
+      })}
+    </svg>
+  ))}
+  <ul class="legend mono" aria-hidden="true">
+    <li><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" class="edge" /></svg>{ui.legendSync[lang]}</li>
+    <li><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" class="edge dashed" /></svg>{ui.legendAsync[lang]}</li>
+    <li><span class="sw store"></span>{ui.legendStore[lang]}</li>
+    <li><span class="sw external"></span>{ui.legendExternal[lang]}</li>
+  </ul>
+</div>
+
+<style>
+  .diagram {
+    margin: 4px 0 0;
+  }
+  svg.v-wide,
+  svg.v-narrow {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  svg.v-wide {
+    display: none;
+  }
+  svg.v-narrow {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  @media (min-width: 1000px) {
+    .diagram {
+      width: 920px;
+      margin-left: calc((720px - 920px) / 2);
+    }
+    svg.v-wide {
+      display: block;
+    }
+    svg.v-narrow {
+      display: none;
+    }
+  }
+  .title {
+    fill: var(--muted);
+    font-family: var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .edge {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.4;
+  }
+  .edge.dashed {
+    stroke-dasharray: 5 4;
+  }
+  .arrow {
+    fill: var(--muted);
+  }
+  .node rect {
+    fill: var(--surface);
+    stroke: var(--border);
+    stroke-width: 1.2;
+  }
+  .node.store rect {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+  .node.external rect {
+    fill: var(--bg);
+    stroke: var(--muted);
+    stroke-dasharray: 4 3;
+  }
+  .label {
+    fill: var(--text);
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .sub {
+    fill: var(--muted);
+    font-family: var(--sans);
+  }
+  .legend {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 0;
+    margin: 16px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sw {
+    display: inline-block;
+    width: 18px;
+    height: 12px;
+    border-radius: 3px;
+  }
+  .sw.store {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+  }
+  .sw.external {
+    background: var(--bg);
+    border: 1px dashed var(--muted);
+  }
+</style>

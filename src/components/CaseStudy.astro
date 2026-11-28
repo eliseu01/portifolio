@@ -1,5 +1,6 @@
 ---
 import { ui, badges, paths, projects, type Lang, type Project } from "../data/site";
+import Diagram from "./Diagram.astro";
 
 interface Props {
   lang: Lang;
@@ -46,7 +47,9 @@ const next = projects[(idx + 1) % projects.length];
   <section>
     <h2>{ui.architecture[lang]}</h2>
     <figure>
-      <ol class="flow" aria-label={ui.architecture[lang]}>
+      {p.diagram && <Diagram lang={lang} diagram={p.diagram} id={`dg-${p.slug}`} />}
+      {/* Com diagrama, a lista vira a descrição em texto para leitores de tela. */}
+      <ol class:list={["flow", { "sr-only": p.diagram }]} aria-label={ui.architecture[lang]}>
         {p.flow.map((f) => <li>{f[lang]}</li>)}
       </ol>
       <figcaption class="muted">{p.flowNote[lang]}</figcaption>
@@ -184,6 +187,15 @@ const next = projects[(idx + 1) % projects.length];
   }
   figure {
     margin: 0;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   figcaption {
     margin-top: 14px;
