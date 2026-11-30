@@ -10,6 +10,19 @@
     ]
   },
   {
+    "name": "guerra-de-clusters",
+    "url": "https://github.com/eliseu01/guerra-de-clusters",
+    "description": "Cabo de guerra serverless ao vivo (AWS Student Builder Group at UNDB, 04/11/2026): Lambda, API Gateway, DynamoDB e CloudFront em sa-east-1",
+    "language": "JavaScript",
+    "topics": [
+      "aws",
+      "cloudfront",
+      "dynamodb",
+      "lambda",
+      "serverless"
+    ]
+  },
+  {
     "name": "dotnet-estudo",
     "url": "https://github.com/eliseu01/dotnet-estudo",
     "description": "Worker .NET C# que bate numa API a cada 3 minutos, e persiste no Postgres via EF Core + Npgsql",
@@ -52,6 +65,19 @@
       "jupyter-notebook",
       "machine-learning",
       "python"
+    ]
+  },
+  {
+    "name": "dashboard",
+    "url": "https://github.com/eliseu01/dashboard",
+    "description": "Dashboard de previsão de vendas (BI), vencedor do desafio Pulse x Supermercado Mateus. React, Vite, TypeScript, ApexCharts",
+    "language": "TypeScript",
+    "topics": [
+      "dashboard",
+      "data-visualization",
+      "react",
+      "recharts",
+      "typescript"
     ]
   }
 ]
